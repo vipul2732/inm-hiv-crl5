@@ -16,7 +16,6 @@ INM reads AP-MS spectral counts and SAINT scores and samples networks of direct 
 | `script/` | Preprocessing, sampling, benchmark, and figure scripts |
 | `results/cullin_{wt,vif,mock}_config_multi_seeds/` | Deposited chain summaries and `all_pairs.tsv` (posterior samples omitted; see below) |
 | `manuscript_figures(figures_sourcefiles_and_scripts)/` | Current manuscript figures, Figure 1 through Figure S11. Each figure folder holds the figure, its source tables, and the scripts used to draw it |
-| `dec_2026(figures_sourcefiles_and_scripts)/` | Previous December 2026 figure deposit |
 | `post_sampling_analysis/base_models/` | Sampling precision, model precision, and main-cluster edge frequencies |
 | `database/corum_humanComplexes.tsv` | CORUM table used in the benchmarks |
 | `pdb/` | Direct-contact validation code and the deposited contact tables |
