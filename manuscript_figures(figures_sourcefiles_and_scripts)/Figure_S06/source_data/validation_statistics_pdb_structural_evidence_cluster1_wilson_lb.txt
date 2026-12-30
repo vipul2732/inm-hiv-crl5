@@ -1,0 +1,193 @@
+================================================================================
+VALIDATION STATISTICS - PU Analysis
+KnownPositive = PDB structural evidence (direct + co-complex)
+Ranking score: Wilson 95% score lower bound on edge proportion (largest τ* cluster draws, M=1{Z>0.5})
+Enrichment: top vs bottom quantile with Haldane pseudocount (k+0.5)/(n+1) per side
+================================================================================
+
+
+================================================================================
+DATASET: WT
+================================================================================
+
+OVERALL STATISTICS:
+  Total pairs: 2,926
+  Known positives: 194 (6.63%)
+  Mean score: 0.6998
+  Median score: 0.8215
+  Std score: 0.2746
+
+VALIDATION RATE BY TOP N% QUANTILES:
+  Top   5% (  146 pairs):   28/  146 = 19.18%
+  Top  10% (  292 pairs):   69/  292 = 23.63%
+  Top  20% (  585 pairs):  106/  585 = 18.12%
+  Top  30% (  877 pairs):  111/  877 = 12.66%
+  Top  50% (1,463 pairs):  136/1,463 =  9.30%
+  Top 100% (2,926 pairs):  194/2,926 =  6.63%
+
+ENRICHMENT RATIOS (Top N% vs Bottom N%):
+   5% quantile: 8.14x (top: 19.18%, bottom: 2.05%)
+  10% quantile: 15.44x (top: 23.63%, bottom: 1.37%)
+  20% quantile: 4.53x (top: 18.12%, bottom: 3.93%)
+  30% quantile: 3.91x (top: 12.66%, bottom: 3.19%)
+  50% quantile: 2.33x (top: 9.30%, bottom: 3.96%)
+
+PRECISION@K (Lower bound in PU setting):
+  K=  10:   5/  10 = 50.00%
+  K=  25:   7/  25 = 28.00%
+  K=  50:  11/  50 = 22.00%
+  K= 100:  19/ 100 = 19.00%
+  K= 200:  44/ 200 = 22.00%
+  K= 300:  72/ 300 = 24.00%
+  K= 500:  96/ 500 = 19.20%
+  K=1000: 114/1000 = 11.40%
+
+CUMULATIVE RECOVERY AT KEY RANKS:
+  Rank   10:   5/194 known positives ( 2.58% of total)
+  Rank   25:   7/194 known positives ( 3.61% of total)
+  Rank   50:  11/194 known positives ( 5.67% of total)
+  Rank  100:  19/194 known positives ( 9.79% of total)
+  Rank  200:  44/194 known positives (22.68% of total)
+  Rank  300:  72/194 known positives (37.11% of total)
+  Rank  500:  96/194 known positives (49.48% of total)
+  Rank 1000: 114/194 known positives (58.76% of total)
+  Rank 2000: 162/194 known positives (83.51% of total)
+
+SCORE DISTRIBUTION ([0,1] bins):
+  [0.0-0.1]:   347 pairs,  1.44% validated
+  [0.1-0.2]:    15 pairs,  6.67% validated
+  [0.2-0.3]:    23 pairs,  4.35% validated
+  [0.3-0.4]:    19 pairs, 36.84% validated
+  [0.4-0.5]:    15 pairs,  0.00% validated
+  [0.5-0.6]:    60 pairs,  5.00% validated
+  [0.6-0.7]:    87 pairs,  6.90% validated
+  [0.7-0.8]:   457 pairs,  4.38% validated
+  [0.8-0.9]: 1,903 pairs,  7.93% validated
+
+
+================================================================================
+DATASET: VIF
+================================================================================
+
+OVERALL STATISTICS:
+  Total pairs: 2,926
+  Known positives: 180 (6.15%)
+  Mean score: 0.6694
+  Median score: 0.8237
+  Std score: 0.3113
+
+VALIDATION RATE BY TOP N% QUANTILES:
+  Top   5% (  146 pairs):   24/  146 = 16.44%
+  Top  10% (  292 pairs):   53/  292 = 18.15%
+  Top  20% (  585 pairs):  100/  585 = 17.09%
+  Top  30% (  877 pairs):  109/  877 = 12.43%
+  Top  50% (1,463 pairs):  133/1,463 =  9.09%
+  Top 100% (2,926 pairs):  180/2,926 =  6.15%
+
+ENRICHMENT RATIOS (Top N% vs Bottom N%):
+   5% quantile: 7.00x (top: 16.44%, bottom: 2.05%)
+  10% quantile: 15.29x (top: 18.15%, bottom: 1.03%)
+  20% quantile: 5.15x (top: 17.09%, bottom: 3.25%)
+  30% quantile: 3.27x (top: 12.43%, bottom: 3.76%)
+  50% quantile: 2.81x (top: 9.09%, bottom: 3.21%)
+
+PRECISION@K (Lower bound in PU setting):
+  K=  10:   4/  10 = 40.00%
+  K=  25:   8/  25 = 32.00%
+  K=  50:  12/  50 = 24.00%
+  K= 100:  16/ 100 = 16.00%
+  K= 200:  33/ 200 = 16.50%
+  K= 300:  54/ 300 = 18.00%
+  K= 500:  88/ 500 = 17.60%
+  K=1000: 113/1000 = 11.30%
+
+CUMULATIVE RECOVERY AT KEY RANKS:
+  Rank   10:   4/180 known positives ( 2.22% of total)
+  Rank   25:   8/180 known positives ( 4.44% of total)
+  Rank   50:  12/180 known positives ( 6.67% of total)
+  Rank  100:  16/180 known positives ( 8.89% of total)
+  Rank  200:  33/180 known positives (18.33% of total)
+  Rank  300:  54/180 known positives (30.00% of total)
+  Rank  500:  88/180 known positives (48.89% of total)
+  Rank 1000: 113/180 known positives (62.78% of total)
+  Rank 2000: 146/180 known positives (81.11% of total)
+
+SCORE DISTRIBUTION ([0,1] bins):
+  [0.0-0.1]:   500 pairs,  1.00% validated
+  [0.1-0.2]:     4 pairs, 25.00% validated
+  [0.2-0.3]:     2 pairs, 50.00% validated
+  [0.3-0.4]:     4 pairs, 25.00% validated
+  [0.4-0.5]:    37 pairs,  0.00% validated
+  [0.5-0.6]:    45 pairs, 28.89% validated
+  [0.6-0.7]:    60 pairs,  3.33% validated
+  [0.7-0.8]:   388 pairs,  3.09% validated
+  [0.8-0.9]: 1,886 pairs,  7.69% validated
+
+
+================================================================================
+DATASET: MOCK
+================================================================================
+
+OVERALL STATISTICS:
+  Total pairs: 2,926
+  Known positives: 195 (6.66%)
+  Mean score: 0.6701
+  Median score: 0.8066
+  Std score: 0.2931
+
+VALIDATION RATE BY TOP N% QUANTILES:
+  Top   5% (  146 pairs):   67/  146 = 45.89%
+  Top  10% (  292 pairs):   95/  292 = 32.53%
+  Top  20% (  585 pairs):  109/  585 = 18.63%
+  Top  30% (  877 pairs):  112/  877 = 12.77%
+  Top  50% (1,463 pairs):  139/1,463 =  9.50%
+  Top 100% (2,926 pairs):  195/2,926 =  6.66%
+
+ENRICHMENT RATIOS (Top N% vs Bottom N%):
+   5% quantile: 19.29x (top: 45.89%, bottom: 2.05%)
+  10% quantile: 17.36x (top: 32.53%, bottom: 1.71%)
+  20% quantile: 3.98x (top: 18.63%, bottom: 4.62%)
+  30% quantile: 2.71x (top: 12.77%, bottom: 4.68%)
+  50% quantile: 2.47x (top: 9.50%, bottom: 3.83%)
+
+PRECISION@K (Lower bound in PU setting):
+  K=  10:  10/  10 = 100.00%
+  K=  25:  25/  25 = 100.00%
+  K=  50:  46/  50 = 92.00%
+  K= 100:  54/ 100 = 54.00%
+  K= 200:  84/ 200 = 42.00%
+  K= 300:  96/ 300 = 32.00%
+  K= 500: 106/ 500 = 21.20%
+  K=1000: 115/1000 = 11.50%
+
+CUMULATIVE RECOVERY AT KEY RANKS:
+  Rank   10:  10/195 known positives ( 5.13% of total)
+  Rank   25:  25/195 known positives (12.82% of total)
+  Rank   50:  46/195 known positives (23.59% of total)
+  Rank  100:  54/195 known positives (27.69% of total)
+  Rank  200:  84/195 known positives (43.08% of total)
+  Rank  300:  96/195 known positives (49.23% of total)
+  Rank  500: 106/195 known positives (54.36% of total)
+  Rank 1000: 115/195 known positives (58.97% of total)
+  Rank 2000: 154/195 known positives (78.97% of total)
+
+SCORE DISTRIBUTION ([0,1] bins):
+  [0.0-0.1]:   422 pairs,  2.84% validated
+  [0.1-0.2]:    11 pairs, 18.18% validated
+  [0.2-0.3]:    28 pairs, 25.00% validated
+  [0.3-0.4]:    30 pairs, 13.33% validated
+  [0.4-0.5]:    25 pairs,  4.00% validated
+  [0.5-0.6]:    56 pairs,  1.79% validated
+  [0.6-0.7]:   113 pairs,  3.54% validated
+  [0.7-0.8]:   676 pairs,  3.55% validated
+  [0.8-0.9]: 1,565 pairs,  8.95% validated
+
+
+================================================================================
+CROSS-DATASET COMPARISON
+================================================================================
+
+Dataset  Total_Pairs  Known_Positives  Overall_Rate_%  Top10%_Rate_%  Top50%_Rate_%  Enrichment_5%  Precision@100
+     WT         2926              194        6.630212      23.630137       9.295967       8.142857           19.0
+    VIF         2926              180        6.151743      18.150685       9.090909       7.000000           16.0
+   MOCK         2926              195        6.664388      32.534247       9.501025      19.285714           54.0

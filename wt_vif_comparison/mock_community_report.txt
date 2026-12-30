@@ -6,14 +6,14 @@ Edge source: main_cluster_binary
 
 NETWORK STATISTICS
 --------------------------------------------------------------------------------
-Nodes: 73
-Edges: 2247
+Nodes: 77
+Edges: 2358
 Communities: 3
-Modularity: 0.0385
+Modularity: 0.0390
 
 ================================================================================
 COMMUNITY DETAILS
 --------------------------------------------------------------------------------
-  Community 0: 41 proteins
-  Community 1: 19 proteins
-  Community 2: 13 proteins
+  Community 0: 48 proteins
+  Community 1: 25 proteins
+  Community 2: 4 proteins

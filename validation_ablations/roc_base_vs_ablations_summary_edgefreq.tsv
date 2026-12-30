@@ -1,13 +1,13 @@
 Condition	Model	Score_kind	AUROC	N_pairs	N_known_positives
-wt	Full model	edge_frequency_main_cluster	0.6709702365780754	2926	412
-wt	No AP-MS profile similarity score	edge_frequency_main_cluster	0.6729634435510655	2926	412
-wt	No SAINT-derived score	edge_frequency_main_cluster	0.6622337241544439	2926	412
-wt	No priors	edge_frequency_main_cluster	0.670616392860177	2926	412
-vif	Full model	edge_frequency_main_cluster	0.716276575307377	2926	366
-vif	No AP-MS profile similarity score	edge_frequency_main_cluster	0.7082121968920765	2926	366
-vif	No SAINT-derived score	edge_frequency_main_cluster	0.7021329619193989	2926	366
-vif	No priors	edge_frequency_main_cluster	0.712223574112022	2926	366
-mock	Full model	edge_frequency_main_cluster	0.6850778540436215	2926	411
-mock	No AP-MS profile similarity score	edge_frequency_main_cluster	0.6957699061107805	2926	411
-mock	No SAINT-derived score	edge_frequency_main_cluster	0.6712372964161502	2926	411
-mock	No priors	edge_frequency_main_cluster	0.6895860844664374	2926	411
+wt	Full model	edge_frequency_main_cluster	0.7682231169585418	2926	128
+wt	No AP-MS profile similarity score	edge_frequency_main_cluster	0.7367162370443173	2926	128
+wt	No SAINT-derived score	edge_frequency_main_cluster	0.7676451371515368	2926	128
+wt	No priors	edge_frequency_main_cluster	0.7726487111329522	2926	128
+vif	Full model	edge_frequency_main_cluster	0.7813765492698491	2926	116
+vif	No AP-MS profile similarity score	edge_frequency_main_cluster	0.7498834212786846	2926	116
+vif	No SAINT-derived score	edge_frequency_main_cluster	0.78299331206283	2926	116
+vif	No priors	edge_frequency_main_cluster	0.7876043072769665	2926	116
+mock	Full model	edge_frequency_main_cluster	0.7574046109193312	2926	137
+mock	No AP-MS profile similarity score	edge_frequency_main_cluster	0.7479775866084959	2926	137
+mock	No SAINT-derived score	edge_frequency_main_cluster	0.756696668088659	2926	137
+mock	No priors	edge_frequency_main_cluster	0.7662270703729197	2926	137

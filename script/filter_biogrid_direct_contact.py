@@ -4,6 +4,8 @@ Filter BioGRID PSI-MITAB to direct physical contact interactions only.
 
 Keeps rows whose Interaction Types field is PSI-MI direct interaction (MI:0407).
 Optionally restricts to human-human pairs (taxid:9606), matching other project loaders.
+HIV-1 Vif (UniProt P69723, taxid 11676) is kept as well, so virus-human
+direct pairs are not dropped by the human-human filter.
 
 Example:
   python script/filter_biogrid_direct_contact.py \\
@@ -27,6 +29,8 @@ DIRECT_INTERACTION_MARKERS = (
     "(direct interaction)",
 )
 UNIPROT_PATTERN = re.compile(r"uniprot/(?:swiss-prot|trEMBL):([A-Z0-9-]+)")
+# HIV-1 Vif is not taxid 9606. Keep its direct pairs when the human-only filter is on.
+DEFAULT_INCLUDE_UNIPROTS = frozenset({"P69723"})
 
 
 def is_direct_interaction(interaction_types: str) -> bool:
@@ -49,17 +53,24 @@ def extract_uniprot_pairs(alt_a: str, alt_b: str) -> set[tuple[str, str]]:
     return pairs
 
 
+def _row_uniprots(alt_a: str, alt_b: str) -> set[str]:
+    return set(UNIPROT_PATTERN.findall(alt_a)) | set(UNIPROT_PATTERN.findall(alt_b))
+
+
 def filter_biogrid_mitab(
     input_file: Path,
     output_file: Path,
     human_only: bool = True,
+    include_uniprots: frozenset[str] | set[str] | None = None,
 ) -> dict:
     input_file = input_file.resolve()
     output_file = output_file.resolve()
     output_file.parent.mkdir(parents=True, exist_ok=True)
 
+    keep_accessions = {u.strip().upper() for u in (include_uniprots or set()) if u and str(u).strip()}
     total_rows = 0
     kept_rows = 0
+    included_extra_rows = 0
     unique_pairs: set[tuple[str, str]] = set()
 
     with open(input_file, "r", encoding="utf-8", errors="ignore") as fin, open(
@@ -77,8 +88,14 @@ def filter_biogrid_mitab(
             total_rows += 1
             if not is_direct_interaction(fields[11]):
                 continue
-            if human_only and not is_human_pair(fields[9], fields[10]):
+            human_pair = is_human_pair(fields[9], fields[10])
+            extra_hit = bool(keep_accessions) and bool(
+                _row_uniprots(fields[2], fields[3]) & keep_accessions
+            )
+            if human_only and not human_pair and not extra_hit:
                 continue
+            if human_only and not human_pair and extra_hit:
+                included_extra_rows += 1
 
             fout.write(line)
             kept_rows += 1
@@ -91,9 +108,11 @@ def filter_biogrid_mitab(
         "input_file": str(input_file),
         "output_file": str(output_file),
         "human_only": human_only,
+        "include_uniprots": sorted(keep_accessions),
         "interaction_type": "direct interaction (PSI-MI:MI:0407)",
         "total_data_rows_read": total_rows,
         "rows_kept": kept_rows,
+        "nonhuman_rows_kept_for_include_uniprot": included_extra_rows,
         "unique_uniprot_pairs": len(unique_pairs),
     }
     return stats
@@ -120,7 +139,21 @@ def main() -> int:
         action="store_true",
         help="Keep all species (default: human-human only, taxid:9606)",
     )
+    parser.add_argument(
+        "--include-uniprot",
+        action="append",
+        default=None,
+        help=(
+            "Also keep direct pairs that include this UniProt accession "
+            "(default: P69723, HIV-1 Vif). Repeat for more than one."
+        ),
+    )
     args = parser.parse_args()
+    include_uniprots = (
+        set(args.include_uniprot)
+        if args.include_uniprot is not None
+        else set(DEFAULT_INCLUDE_UNIPROTS)
+    )
 
     if not args.input.is_file():
         raise SystemExit(f"Input not found: {args.input}")
@@ -130,12 +163,17 @@ def main() -> int:
         args.input,
         args.output,
         human_only=not args.all_species,
+        include_uniprots=include_uniprots,
     )
 
     logger.info("Done.")
     logger.info("  Rows read: %d", stats["total_data_rows_read"])
     logger.info("  Rows kept: %d", stats["rows_kept"])
     logger.info("  Unique UniProt pairs: %d", stats["unique_uniprot_pairs"])
+    logger.info(
+        "  Non-human rows kept for included accessions: %d",
+        stats["nonhuman_rows_kept_for_include_uniprot"],
+    )
     logger.info("  Wrote: %s", stats["output_file"])
     return 0
 

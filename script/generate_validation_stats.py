@@ -30,7 +30,11 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-from validation_analysis import load_validation_data, quantile_enrichment_ratio  # noqa: E402
+from validation_analysis import (  # noqa: E402
+    load_validation_data,
+    quantile_enrichment_ratio,
+    rank_like_manuscript,
+)
 
 
 def compute_statistics(
@@ -64,7 +68,7 @@ def compute_statistics(
         lines.append(f"DATASET: {name}")
         lines.append(f"{'='*80}\n")
 
-        d = df.sort_values(score_col, ascending=False).reset_index(drop=True)
+        d = rank_like_manuscript(df, score_col, name)
         N = len(d)
         P = int(d["KnownPositive"].sum())
         overall_rate = d["KnownPositive"].mean() * 100
@@ -147,7 +151,7 @@ def compute_statistics(
 
     comparison_data = []
     for name, df in datasets.items():
-        d = df.sort_values(score_col, ascending=False).reset_index(drop=True)
+        d = rank_like_manuscript(df, score_col, name)
         comparison_data.append({
             "Dataset": name,
             "Total_Pairs": len(d),

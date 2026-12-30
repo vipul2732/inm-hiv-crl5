@@ -1,0 +1,10 @@
+Condition	Model	AUROC	N_pairs	N_known_positives
+wt	Full model	0.7682231169585418	2926	128
+wt	AP-MS cosine similarity only	0.6641267199785561	2926	128
+wt	SAINT-derived score only	0.5082955459256612	2926	128
+vif	Full model	0.7813765492698491	2926	116
+vif	AP-MS cosine similarity only	0.7441388513928089	2926	116
+vif	SAINT-derived score only	0.5812062829795067	2926	116
+mock	Full model	0.7574046109193312	2926	137
+mock	AP-MS cosine similarity only	0.6824267913832496	2926	137
+mock	SAINT-derived score only	0.5140188383456384	2926	137

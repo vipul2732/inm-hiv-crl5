@@ -63,17 +63,17 @@ CONDITION_SPECS: dict[str, dict[str, object]] = {
     "mock": {
         "neg": ROOT / "Alphafold_multimer" / "af3_summary_metrics_with_probability_mock_negative.csv",
         "pos": ROOT / "Alphafold_multimer" / "af3_summary_metrics_with_probability_mock_positive.csv",
-        "display": "mock infection",
+        "display": "mock",
     },
     "wt": {
         "neg": ROOT / "Alphafold_multimer" / "af3_summary_metrics_with_probability_wt_negative.csv",
         "pos": ROOT / "Alphafold_multimer" / "af3_summary_metrics_with_probability_wt_positive.csv",
-        "display": "HIV WT infection",
+        "display": "HIV-1 WT",
     },
     "vif": {
         "neg": ROOT / "Alphafold_multimer" / "af3_summary_metrics_with_probability_vif_negative.csv",
         "pos": ROOT / "Alphafold_multimer" / "af3_summary_metrics_with_probability_vif_positive.csv",
-        "display": "HIV ΔVIF infection",
+        "display": "HIV-1 ΔVif",
     },
 }
 

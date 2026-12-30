@@ -1,7 +1,7 @@
 {
-  "main_cluster_dir": "../post_sampling_analysis/base_models/cullin_wt_config_multi_seeds/main_cluster_network",
-  "mean_freq_npy": "../post_sampling_analysis/base_models/cullin_wt_config_multi_seeds/main_cluster_network/mean_edges_main_cluster.npy",
-  "model_data_pkl": "../results/cullin_wt_config_multi_seeds/seed_13/0_model23_n_13_model_data.pkl",
+  "main_cluster_dir": "post_sampling_analysis/base_models/cullin_wt_config_multi_seeds/main_cluster_network",
+  "mean_freq_npy": "post_sampling_analysis/base_models/cullin_wt_config_multi_seeds/main_cluster_network/mean_edges_main_cluster.npy",
+  "model_data_pkl": "results/cullin_wt_config_multi_seeds/seed_13/0_model23_n_13_model_data.pkl",
   "n_edges": 2926,
   "N": 77,
   "has_edge_filter_map": false,
@@ -11,112 +11,111 @@
   "centroid_frequency_vs_apms_similarity": {
     "all_edges": {
       "n": 2926,
-      "pearson_r": 0.9455273005472851,
+      "pearson_r": 0.9485665731520515,
       "pearson_p": 0.0,
-      "spearman_r": 0.8250628796143304,
+      "spearman_r": 0.8764221782473726,
       "spearman_p": 0.0
     },
     "subset_input_top_quartile": {
       "n": 732,
-      "pearson_r": -0.2729394059119413,
-      "pearson_p": 5.689507008856049e-14,
-      "spearman_r": -0.19992735036741127,
-      "spearman_p": 4.8957231142325236e-08
+      "pearson_r": -0.21568902620006197,
+      "pearson_p": 3.743950410345668e-09,
+      "spearman_r": -0.07723006357312603,
+      "spearman_p": 0.03670342531003765
     },
     "shuffle_null_pearson": {
-      "mean_abs_r_perm": 0.015685872483353167,
+      "mean_abs_r_perm": 0.015685100088383284,
       "frac_perm_ge_observed": 0.0
     }
   },
   "centroid_frequency_vs_saint_stored_model_data": {
     "vector_note": "model_data pickle (saint_max_pair_score_edgelist)",
-    "saint_max": 0.0,
+    "saint_max": 1.0,
     "all_edges": {
       "n": 2926,
-      "pearson_r": NaN,
-      "pearson_p": NaN,
-      "spearman_r": NaN,
-      "spearman_p": NaN
+      "pearson_r": 0.9025201200035486,
+      "pearson_p": 0.0,
+      "spearman_r": 0.48274682311307426,
+      "spearman_p": 1.0439859761736972e-170
     },
     "subset_input_gt_threshold": {
-      "n": 0,
-      "pearson_r": NaN,
-      "pearson_p": NaN,
-      "spearman_r": NaN,
-      "spearman_p": NaN
+      "n": 2605,
+      "pearson_r": 0.3003806151916227,
+      "pearson_p": 1.841790449016045e-55,
+      "spearman_r": 0.15686912187369173,
+      "spearman_p": 8.109799689680886e-16
     },
     "shuffle_null_pearson": {
-      "mean_abs_r_perm": NaN,
-      "frac_perm_ge_observed": NaN
+      "mean_abs_r_perm": 0.01464653718498174,
+      "frac_perm_ge_observed": 0.0
     }
   },
-  "note_saint_model_data_all_zero": "Stored SAINT edgelist is all-zero (often when baits are not graph nodes). Use ``centroid_frequency_vs_saint_derived_from_composite`` or ``--saint-npy``.",
   "centroid_frequency_vs_saint_derived_from_composite": {
-    "composite_tsv": "../results/cullin_wt_config_multi_seeds/seed_13/preprocessed/composite_table.tsv",
+    "composite_tsv": "results/cullin_wt_config_multi_seeds/seed_13/preprocessed/composite_table.tsv",
     "saint_max": 1.0,
     "definition": "Direct SAINT on edges where bait and prey are graph nodes; plus indirect prey\u2013prey under the same bait (geometric mean), with baits allowed off-graph for building prey sets (diagnostic relaxation vs strict model_data pipeline).",
     "all_edges": {
       "n": 2926,
-      "pearson_r": 0.8714198579045027,
+      "pearson_r": 0.8757499960280041,
       "pearson_p": 0.0,
-      "spearman_r": 0.48515312206802064,
-      "spearman_p": 1.2174597387166632e-172
+      "spearman_r": 0.4825855252992876,
+      "spearman_p": 1.4051750442436982e-170
     },
     "subset_input_gt_threshold": {
       "n": 2641,
-      "pearson_r": 0.6194917229943224,
-      "pearson_p": 9.216343916590396e-280,
-      "spearman_r": 0.21351219372649727,
-      "spearman_p": 1.3189062455205376e-28
+      "pearson_r": 0.6219786233170633,
+      "pearson_p": 1.2148530210138017e-282,
+      "spearman_r": 0.2093919550963399,
+      "spearman_p": 1.492114403880476e-27
     },
     "shuffle_null_pearson": {
-      "mean_abs_r_perm": 0.014850924928205509,
+      "mean_abs_r_perm": 0.014854083932153539,
       "frac_perm_ge_observed": 0.0
     }
   },
   "centroid_frequency_vs_n_common_baits": {
     "definition": "Per graph edge (prey\u2013prey pair): number of baits B such that both proteins appear as Prey in composite_table with MSscore > min_msscore for that bait.",
-    "composite_tsv": "../results/cullin_wt_config_multi_seeds/seed_13/preprocessed/composite_table.tsv",
+    "composite_tsv": "results/cullin_wt_config_multi_seeds/seed_13/preprocessed/composite_table.tsv",
     "n_baits_with_any_graph_prey": 3,
     "min_msscore_for_prey_in_bait_set": 0.0,
     "all_edges": {
       "n": 2926,
-      "pearson_r": 0.6094300103612382,
-      "pearson_p": 4.000285012093258e-297,
-      "spearman_r": 0.6859730067354315,
+      "pearson_r": 0.5879099422252613,
+      "pearson_p": 1.3342760052800038e-271,
+      "spearman_r": 0.649994226027272,
       "spearman_p": 0.0
     },
     "subset_input_top_quartile": {
       "n": 809,
-      "pearson_r": 0.11307262786895542,
-      "pearson_p": 0.001275302652392381,
-      "spearman_r": 0.13009409011543258,
-      "spearman_p": 0.00020700258530176698
+      "pearson_r": 0.08957932093912377,
+      "pearson_p": 0.01080060853427801,
+      "spearman_r": 0.12658456550823152,
+      "spearman_p": 0.0003069097486162783
     },
     "shuffle_null_pearson": {
-      "mean_abs_r_perm": 0.015154560261232613,
+      "mean_abs_r_perm": 0.015141526837694702,
       "frac_perm_ge_observed": 0.0
     },
     "subset_n_common_baits_ge_1": {
       "n": 2659,
-      "pearson_r": 0.2687002424227144,
-      "pearson_p": 3.323541787898465e-45,
-      "spearman_r": 0.5684350712332501,
-      "spearman_p": 1.8654719803299259e-227
+      "pearson_r": 0.22002989611597798,
+      "pearson_p": 1.632327214467976e-30,
+      "spearman_r": 0.5173503337283983,
+      "spearman_p": 5.664603934111082e-182
     },
     "subset_n_common_baits_ge_2": {
       "n": 809,
-      "pearson_r": 0.11307262786895542,
-      "pearson_p": 0.001275302652392381,
-      "spearman_r": 0.13009409011543258,
-      "spearman_p": 0.00020700258530176698
+      "pearson_r": 0.08957932093912377,
+      "pearson_p": 0.01080060853427801,
+      "spearman_r": 0.12658456550823152,
+      "spearman_p": 0.0003069097486162783
     },
     "stratify_mean_n_common_baits_by_centroid": {
       "centroid_freq_cutoff": 0.6,
-      "mean_n_common_baits_when_freq_ge_cutoff": 1.3693541578725201,
-      "mean_n_common_baits_when_freq_lt_cutoff": 0.5655296229802513,
-      "n_edges_freq_ge_cutoff": 2369,
-      "n_edges_freq_lt_cutoff": 557
+      "mean_n_common_baits_when_freq_ge_cutoff": 1.3613376835236541,
+      "mean_n_common_baits_when_freq_lt_cutoff": 0.46624472573839665,
+      "n_edges_freq_ge_cutoff": 2452,
+      "n_edges_freq_lt_cutoff": 474
     }
   }
 }

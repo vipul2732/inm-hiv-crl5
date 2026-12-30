@@ -39,7 +39,8 @@
     "disconnectivity_distance": 10,
     "max_distance": 11,
     "use_indirect_saint": true,
-    "indirect_saint_threshold": 0.3
+    "indirect_saint_threshold": 0.3,
+    "max_proteins": 80
   },
   "output": {
     "output_dir": "../results/cullin_mock_config_multi_seeds/seed_100",

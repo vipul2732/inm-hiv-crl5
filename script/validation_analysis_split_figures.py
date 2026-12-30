@@ -34,12 +34,13 @@ if str(SCRIPT_DIR) not in sys.path:
 
 from validation_analysis import (  # noqa: E402
     bold_axes,
+    load_validation_data,
+    place_figure_annotations,
     plot_cumulative,
     plot_enrichment,
     plot_precision,
     plot_top_quantiles,
     set_pub_style,
-    load_validation_data,
 )
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
@@ -91,6 +92,7 @@ def figure_main_enrichment_recovery(
     _set_panel_title(axes[1, 1], "Cumulative recovery", REF_PDB_DIRECT)
 
     plt.tight_layout()
+    place_figure_annotations(fig)
     output.parent.mkdir(parents=True, exist_ok=True)
     plt.savefig(output, bbox_inches="tight")
     plt.close(fig)
@@ -117,6 +119,7 @@ def figure_supp_evidence_precision(
     _set_panel_title(axes[1, 1], "Precision@K (PU)", REF_PDB_DIRECT)
 
     plt.tight_layout()
+    place_figure_annotations(fig)
     output.parent.mkdir(parents=True, exist_ok=True)
     plt.savefig(output, bbox_inches="tight")
     plt.close(fig)
@@ -142,6 +145,7 @@ def figure_pdb_expanded_full(
     _set_panel_title(axes[1, 1], "Precision@K (PU)", REF_PDB_EXPANDED)
 
     plt.tight_layout()
+    place_figure_annotations(fig)
     output.parent.mkdir(parents=True, exist_ok=True)
     plt.savefig(output, bbox_inches="tight")
     plt.close(fig)

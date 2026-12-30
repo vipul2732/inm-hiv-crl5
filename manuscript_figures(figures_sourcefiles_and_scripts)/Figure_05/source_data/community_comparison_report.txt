@@ -1,0 +1,44 @@
+================================================================================
+COMMUNITY DETECTION COMPARISON REPORT
+================================================================================
+
+Edge source: main_cluster_binary
+Both networks: centroid hard binary M from τ* largest-cluster draws (mean edge frequency ≥ 0.6; main_cluster_binary_freq_ge_0p6.npy); no TSV edge lists.
+
+NETWORK STATISTICS
+--------------------------------------------------------------------------------
+VIF-dependent (WT) network:
+  Nodes: 77
+  Edges: 2452
+  Communities: 3
+  Modularity: 0.0436
+
+VIF KO (VIF) network:
+  Nodes: 77
+  Edges: 2334
+  Communities: 3
+  Modularity: 0.0433
+
+================================================================================
+COMMUNITY PARTITION COMPARISON (LABEL-INVARIANT)
+--------------------------------------------------------------------------------
+Shared proteins: 70
+Average best-match Jaccard similarity: 0.8796
+VIF-dependent (WT)-specific proteins: 7
+VIF KO (VIF)-specific proteins: 7
+ARI (shared proteins): 0.7015
+NMI (shared proteins): 0.6640
+
+================================================================================
+COMMUNITY DETAILS
+--------------------------------------------------------------------------------
+
+VIF-dependent (WT) communities:
+  Community 0: 48 proteins
+  Community 1: 23 proteins
+  Community 2: 6 proteins
+
+VIF KO (VIF) communities:
+  Community 0: 46 proteins
+  Community 1: 26 proteins
+  Community 2: 5 proteins

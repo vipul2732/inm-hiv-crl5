@@ -5,9 +5,9 @@
   "min_wilson_lb_for_binary": null,
   "wilson_alpha_two_sided": 0.05,
   "n_edges": 2926,
-  "n_draws_in_largest_cluster": 21896,
-  "mean_hamming_draw_to_centroid": 749.0584581658751,
-  "median_hamming_draw_to_centroid": 749.0,
-  "rms_hamming_draw_to_centroid": 749.3501046741959,
-  "mean_hamming_divided_by_n_edges": 0.2560008401113722
+  "n_draws_in_largest_cluster": 28886,
+  "mean_hamming_draw_to_centroid": 497.35131205428235,
+  "median_hamming_draw_to_centroid": 498.0,
+  "rms_hamming_draw_to_centroid": 497.6570074432772,
+  "mean_hamming_divided_by_n_edges": 0.1699765249672872
 }

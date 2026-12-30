@@ -22,21 +22,70 @@ CBFB_NODE_LABEL = "CBFβ"
 CBFB_GROUP_LABEL = "CBFβ"
 CBFB_RUNX_GROUP_LABEL = "CBFβ / RUNX"
 
+# UniProt entry name (_HUMAN removed) -> primary gene symbol.
+# Accessions are those stored with these entry names in the PDB contact
+# validation tables. PEBB/CBFB and VIFPROTEIN are not in this map.
+_ENTRY_TO_GENE_SYMBOL = {
+    "AMRA1": "AMBRA1",
+    "APBP2": "APPBP2",
+    "APC11": "ANAPC11",
+    "BC11B": "BCL11B",
+    "CSN1": "GPS1",
+    "CSN2": "COPS2",
+    "CSN3": "COPS3",
+    "CSN4": "COPS4",
+    "CSN5": "COPS5",
+    "CSN6": "COPS6",
+    "CSN7A": "COPS7A",
+    "CSN7B": "COPS7B",
+    "CSN8": "COPS8",
+    "DCA11": "DCAF11",
+    "DCNL1": "DCUN1D1",
+    "ELOA1": "ELOA",
+    "INP4A": "INPP4A",
+    "KAT3": "KYAT3",
+    "KLD10": "KLHDC10",
+    "KLDC1": "KLHDC1",
+    "KLDC2": "KLHDC2",
+    "KLDC3": "KLHDC3",
+    "LLR1": "LRR1",
+    "LRC14": "LRRC14",
+    "LRC28": "LRRC28",
+    "LRC41": "LRRC41",
+    "LRC42": "LRRC42",
+    "LRC58": "LRRC58",
+    "NRBP": "NRBP1",
+    "PCH2": "TRIP13",
+    "PCMD1": "PCMTD1",
+    "PCMD2": "PCMTD2",
+    "PDC6I": "PDCD6IP",
+    "RB40C": "RAB40C",
+    "RBX2": "RNF7",
+    "RRNAD": "METTL25B",
+    "SGT1": "SUGT1",
+    "T22D1": "TSC22D1",
+    "T22D4": "TSC22D4",
+    "WDR61": "SKIC8",
+    "ZBT49": "ZBTB49",
+    "ZSWM6": "ZSWIM6",
+    "ZY11B": "ZYG11B",
+}
+
 
 def protein_label_for_plot(name: str) -> str:
-    """Match community scripts: normalized symbol, PEBB → CBFB for display."""
+    """Graph node id: normalized entry name, PEBB stored as CBFB."""
     n = normalize_protein_name(name)
     return "CBFB" if n == "PEBB" else n
 
 
 def node_display_label(name: str) -> str:
-    """Human-readable node label for subgraph figures."""
+    """Gene symbol for figure nodes. CBFβ and Vif stay as already converted."""
     n = normalize_protein_name(name)
     if n == "VIFPROTEIN":
         return "Vif"
     if n in {"CBFB", "PEBB"}:
         return CBFB_NODE_LABEL
-    return n
+    return _ENTRY_TO_GENE_SYMBOL.get(n, n)
 
 
 def default_model_data_pkl(results_dir: Path, dataset_folder: str) -> Path:

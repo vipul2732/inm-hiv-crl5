@@ -14,5 +14,7 @@
   "max_distance": 11,
   "use_indirect_saint": true,
   "indirect_saint_threshold": 0.3,
-  "max_proteins": 80
+  "rseed": 42,
+  "max_proteins": 80,
+  "protein_selection": "score"
 }

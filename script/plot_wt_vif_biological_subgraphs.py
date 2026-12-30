@@ -90,7 +90,7 @@ GROUP_BORDERS_WT_VIF_MODULE: Dict[str, str] = {
 GROUP_COLORS_CSN: Dict[str, str] = {
     "COP9 (CSN)": "#A7F3D0",
     "CRL2 + elongin": "#BFDBFE",
-    "DCA11 / PDC6I": "#FDE68A",
+    "DCAF11 / PDCD6IP": "#FDE68A",
     "Adaptor (SOCS/ASB/WSB)": "#E2E8F0",
     "PAF1 module": "#FED7AA",
     "Other": "#F1F5F9",
@@ -99,7 +99,7 @@ GROUP_COLORS_CSN: Dict[str, str] = {
 GROUP_BORDERS_CSN: Dict[str, str] = {
     "COP9 (CSN)": "#059669",
     "CRL2 + elongin": "#2563EB",
-    "DCA11 / PDC6I": "#CA8A04",
+    "DCAF11 / PDCD6IP": "#CA8A04",
     "Adaptor (SOCS/ASB/WSB)": "#64748B",
     "PAF1 module": "#EA580C",
     "Other": "#94A3B8",
@@ -120,7 +120,7 @@ GROUP_ORDER_WT_VIF = [
 GROUP_ORDER_CSN = [
     "COP9 (CSN)",
     "CRL2 + elongin",
-    "DCA11 / PDC6I",
+    "DCAF11 / PDCD6IP",
     "PAF1 module",
     "Adaptor (SOCS/ASB/WSB)",
     "Other",
@@ -181,7 +181,7 @@ def classify_biological_group(n: str) -> str:
     if u == "HIF1A":
         return "HIF1A"
     if u == "BC11B":
-        return "BC11B"
+        return "BCL11B"
     if u in {"CBFB", "PEBB"}:
         return CBFB_GROUP_LABEL
     if u.startswith("RUNX"):
@@ -207,7 +207,7 @@ def classify_biological_group(n: str) -> str:
     }:
         return "CRL5 / RBX / neddylation"
     if u in {"DCA11", "PDC6I"}:
-        return "DCA11 / PDC6I"
+        return "DCAF11 / PDCD6IP"
     if u in {"PAF1", "CTR9", "LEO1", "WDR61"}:
         return "PAF1 module"
     if (
@@ -219,54 +219,54 @@ def classify_biological_group(n: str) -> str:
     ):
         return "Adaptor (SOCS/ASB/WSB)"
     if u in {"SGT1", "LLR1"}:
-        return "RBX / SGT1 / LLR1"
+        return "RBX1 / SUGT1 / LRR1"
     return "Other"
 
 
 GROUP_COLORS_BIOLOGICAL: Dict[str, str] = {
     "Vif": "#FECACA",
     "HIF1A": "#FECACA",
-    "BC11B": "#FECACA",
+    "BCL11B": "#FECACA",
     "CBFβ": "#BFDBFE",
     "RUNX": "#FBCFE8",
     "COP9 (CSN)": "#A7F3D0",
     "CRL2 + elongin": "#BFDBFE",
     "CRL5 / RBX / neddylation": "#DDD6FE",
-    "DCA11 / PDC6I": "#FDE68A",
+    "DCAF11 / PDCD6IP": "#FDE68A",
     "PAF1 module": "#FED7AA",
     "Adaptor (SOCS/ASB/WSB)": "#E2E8F0",
-    "RBX / SGT1 / LLR1": "#DDD6FE",
+    "RBX1 / SUGT1 / LRR1": "#DDD6FE",
     "Other": "#F1F5F9",
 }
 
 GROUP_BORDERS_BIOLOGICAL: Dict[str, str] = {
     "Vif": "#DC2626",
     "HIF1A": "#DC2626",
-    "BC11B": "#DC2626",
+    "BCL11B": "#DC2626",
     "CBFβ": "#2563EB",
     "RUNX": "#DB2777",
     "COP9 (CSN)": "#059669",
     "CRL2 + elongin": "#2563EB",
     "CRL5 / RBX / neddylation": "#7C3AED",
-    "DCA11 / PDC6I": "#CA8A04",
+    "DCAF11 / PDCD6IP": "#CA8A04",
     "PAF1 module": "#EA580C",
     "Adaptor (SOCS/ASB/WSB)": "#64748B",
-    "RBX / SGT1 / LLR1": "#7C3AED",
+    "RBX1 / SUGT1 / LRR1": "#7C3AED",
     "Other": "#94A3B8",
 }
 
 GROUP_ORDER_BIOLOGICAL = [
     "Vif",
     "HIF1A",
-    "BC11B",
+    "BCL11B",
     "CBFβ",
     "RUNX",
     "CRL5 / RBX / neddylation",
     "CRL2 + elongin",
     "COP9 (CSN)",
-    "RBX / SGT1 / LLR1",
+    "RBX1 / SUGT1 / LRR1",
     "PAF1 module",
-    "DCA11 / PDC6I",
+    "DCAF11 / PDCD6IP",
     "Adaptor (SOCS/ASB/WSB)",
     "Other",
 ]
@@ -308,7 +308,7 @@ def classify_csn_layer(n: str) -> str:
     if u in {"CUL2", "ELOB", "ELOC"}:
         return "CRL2 + elongin"
     if u in {"DCA11", "PDC6I"}:
-        return "DCA11 / PDC6I"
+        return "DCAF11 / PDCD6IP"
     if (
         u.startswith("SOCS")
         or u.startswith("ASB")
@@ -329,28 +329,28 @@ def classify_csn_elongin_core(n: str) -> str:
     if u in {"ELOB", "ELOC"}:
         return "Elongin B/C"
     if u in {"RBX1", "SGT1", "LLR1"}:
-        return "RBX / SGT1 / LLR1"
+        return "RBX1 / SUGT1 / LRR1"
     return "Other"
 
 
 GROUP_COLORS_CSN_ELONGIN_CORE: Dict[str, str] = {
     "COP9 (CSN)": "#A7F3D0",
     "Elongin B/C": "#BFDBFE",
-    "RBX / SGT1 / LLR1": "#DDD6FE",
+    "RBX1 / SUGT1 / LRR1": "#DDD6FE",
     "Other": "#F1F5F9",
 }
 
 GROUP_BORDERS_CSN_ELONGIN_CORE: Dict[str, str] = {
     "COP9 (CSN)": "#059669",
     "Elongin B/C": "#2563EB",
-    "RBX / SGT1 / LLR1": "#7C3AED",
+    "RBX1 / SUGT1 / LRR1": "#7C3AED",
     "Other": "#94A3B8",
 }
 
 GROUP_ORDER_CSN_ELONGIN_CORE = [
     "COP9 (CSN)",
     "Elongin B/C",
-    "RBX / SGT1 / LLR1",
+    "RBX1 / SUGT1 / LRR1",
     "Other",
 ]
 
@@ -358,12 +358,42 @@ GROUP_ORDER_CSN_ELONGIN_CORE = [
 def runx_group(n: str) -> str:
     u = n.upper()
     if u == "BC11B":
-        return "BC11B"
+        return "BCL11B"
     if u.startswith("RUNX"):
         return "RUNX"
     if u in {"CBFB", "PEBB"}:
         return CBFB_GROUP_LABEL
     return "Other"
+
+
+def community0_joined_group(n: str) -> str:
+    """Biological color for the single connected community-0 drawing."""
+    if n.upper() == "HIF1A":
+        return "HIF1A"
+    group = classify_csn_layer(n)
+    if group == "Other":
+        return "Other community 0 proteins"
+    return group
+
+
+GROUP_COLORS_COMMUNITY0: Dict[str, str] = {
+    **GROUP_COLORS_CSN,
+    "HIF1A": "#FECACA",
+    "Other community 0 proteins": "#F1F5F9",
+}
+GROUP_BORDERS_COMMUNITY0: Dict[str, str] = {
+    **GROUP_BORDERS_CSN,
+    "HIF1A": "#DC2626",
+    "Other community 0 proteins": "#94A3B8",
+}
+GROUP_ORDER_COMMUNITY0 = [
+    "HIF1A",
+    "COP9 (CSN)",
+    "CRL2 + elongin",
+    "PAF1 module",
+    "Adaptor (SOCS/ASB/WSB)",
+    "Other community 0 proteins",
+]
 
 
 def hif_group(n: str) -> str:
@@ -374,7 +404,7 @@ def hif_group(n: str) -> str:
         return "Elongin B/C"
     if u.startswith("CSN"):
         return "COP9 (CSN)"
-    return "Neighbors (comm. 0)"
+    return "Other community 0 proteins"
 
 
 def community_of_anchor(node_to_comm: Dict[str, int], anchor: str) -> Optional[Set[str]]:
@@ -545,6 +575,12 @@ def grouped_layout(
             pos[nodes[0]] = center.copy()
             continue
         n = len(nodes)
+        if separate and n <= 4:
+            angles = np.linspace(0, 2 * np.pi, n, endpoint=False) - np.pi / 2
+            radius = max(float(min_node_separation) * 1.35, 0.78)
+            for node, ang in zip(nodes, angles):
+                pos[node] = center + radius * np.array([np.cos(ang), np.sin(ang)])
+            continue
         intra_radius = group_spacing * (0.30 if n_groups <= 2 else 0.36)
         if separate and n >= 7:
             intra_radius *= 1.0 + 0.035 * min(n - 6, 8)
@@ -683,6 +719,81 @@ def _draw_grouped_nodes(
         )
 
 
+def _render_focus_panel(
+    ax,
+    G: nx.Graph,
+    title: str,
+    *,
+    node_group_fn: Callable[[str], str],
+    group_colors: Dict[str, str],
+    group_order: Optional[List[str]] = None,
+    group_borders: Optional[Dict[str, str]] = None,
+    seed: int = 42,
+    min_node_separation: Optional[float] = None,
+    legend_outside: bool = True,
+    legend_loc: str = "upper left",
+) -> None:
+    pos = grouped_layout(
+        G,
+        node_group_fn,
+        group_order=group_order,
+        seed=seed,
+        min_node_separation=min_node_separation,
+    )
+    node_size = max(1200, 6500 // max(G.number_of_nodes(), 1))
+    _draw_weighted_edges(G, pos, ax)
+    _draw_grouped_nodes(
+        G,
+        pos,
+        ax,
+        node_group_fn=node_group_fn,
+        group_colors=group_colors,
+        group_borders=group_borders,
+        node_size=node_size,
+    )
+    fs = max(6.5, min(9.5, 200 / max(G.number_of_nodes(), 1)))
+    for n, (x, y) in pos.items():
+        ax.text(
+            x,
+            y,
+            node_display_label(n),
+            fontsize=fs,
+            fontweight="bold",
+            ha="center",
+            va="center",
+            color="#0F172A",
+            zorder=4,
+        )
+    seen: List[str] = []
+    handles = []
+    present = {node_group_fn(n) for n in G.nodes()}
+    for g in (group_order or []) + sorted(present):
+        if g in seen or g not in present:
+            continue
+        seen.append(g)
+        handles.append(
+            plt.Line2D(
+                [0],
+                [0],
+                marker="o",
+                color="w",
+                markerfacecolor=group_colors.get(g, "#F1F5F9"),
+                markersize=10,
+                markeredgecolor=(group_borders or {}).get(g, "#475569"),
+                markeredgewidth=1.5,
+                linestyle="None",
+                label=g,
+            )
+        )
+    if legend_outside:
+        ax.legend(handles=handles, loc="upper left", bbox_to_anchor=(1.01, 1), frameon=True, fontsize=8.5)
+    else:
+        ax.legend(handles=handles, loc=legend_loc, frameon=True, fontsize=8.5)
+    ax.set_title(title, fontsize=14, fontweight="bold", pad=12, color="#0F172A")
+    _fit_square_limits(ax, pos, pad=1.62 if min_node_separation else 1.5)
+    ax.axis("off")
+
+
 def plot_focus_subgraph(
     G: nx.Graph,
     title: str,
@@ -705,67 +816,18 @@ def plot_focus_subgraph(
 
     fig, ax = plt.subplots(figsize=figsize, facecolor="white")
     ax.set_facecolor("white")
-
-    pos = grouped_layout(
+    _render_focus_panel(
+        ax,
         G,
-        node_group_fn,
+        title,
+        node_group_fn=node_group_fn,
+        group_colors=group_colors,
         group_order=group_order,
+        group_borders=group_borders,
         seed=seed,
         min_node_separation=min_node_separation,
     )
-    node_size = max(1200, 6500 // max(G.number_of_nodes(), 1))
-
-    _draw_weighted_edges(G, pos, ax)
-    _draw_grouped_nodes(
-        G,
-        pos,
-        ax,
-        node_group_fn=node_group_fn,
-        group_colors=group_colors,
-        group_borders=group_borders,
-        node_size=node_size,
-    )
-
-    fs = max(6.5, min(9.5, 200 / max(G.number_of_nodes(), 1)))
-    for n, (x, y) in pos.items():
-        ax.text(
-            x,
-            y,
-            node_display_label(n),
-            fontsize=fs,
-            fontweight="bold",
-            ha="center",
-            va="center",
-            color="#0F172A",
-            zorder=4,
-        )
-
-    seen: List[str] = []
-    handles = []
-    for g in (group_order or []) + sorted(set(node_group_fn(n) for n in G.nodes())):
-        if g in seen or g not in {node_group_fn(n) for n in G.nodes()}:
-            continue
-        seen.append(g)
-        handles.append(
-            plt.Line2D(
-                [0],
-                [0],
-                marker="o",
-                color="w",
-                markerfacecolor=group_colors.get(g, "#F1F5F9"),
-                markersize=10,
-                markeredgecolor=(group_borders or {}).get(g, "#475569"),
-                markeredgewidth=1.5,
-                linestyle="None",
-                label=g,
-            )
-            )
-
-    ax.legend(handles=handles, loc="upper left", bbox_to_anchor=(1.01, 1), frameon=True, fontsize=8.5)
-    ax.set_title(title, fontsize=14, fontweight="bold", pad=12, color="#0F172A")
     fig.suptitle(subtitle, fontsize=10.5, color="#475569", y=0.02, ha="center")
-    _fit_square_limits(ax, pos, pad=1.62 if min_node_separation else 1.5)
-    ax.axis("off")
     fig.subplots_adjust(left=0.06, right=0.78, top=0.94, bottom=0.07)
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=dpi, bbox_inches="tight", facecolor="white", pad_inches=0.25)
@@ -1002,11 +1064,14 @@ def plot_mock_subgraphs(
             group_order=[g for g in GROUP_ORDER_WT_VIF if g != "Vif"],
         )
 
-    H = induced_or_warn(G, WT_CSN_CUL2_CURATED)
-    if H.number_of_nodes() > 0:
-        sub = f"Curated subset for legibility. {fig02_note}{edge_subtitle}".strip()
+    H_csn = induced_or_warn(G, WT_CSN_CUL2_CURATED)
+    if H_csn.number_of_nodes() > 0:
+        sub = (
+            "Same Louvain community 0 as the HIF1A panel, drawn separately so the labels stay readable. "
+            f"{fig02_note}{edge_subtitle}"
+        ).strip()
         go(
-            H,
+            H_csn,
             community_stem("mock", fig02_comm_id, "csn_cul2_elongin_layer"),
             f"Mock — CSN · CRL2 · elongin · PAF1 / adaptors (curated; community {fig02_comm_id})",
             sub,
@@ -1032,46 +1097,60 @@ def plot_mock_subgraphs(
 
     if runx_nodes and runx_comm_id is not None:
         H = induced_or_warn(G, runx_nodes)
-        rc = {"RUNX": "#FBCFE8", "CBFβ": "#BFDBFE", "BC11B": "#FECACA", "Other": "#E2E8F0"}
-        rb = {"RUNX": "#DB2777", "CBFβ": "#2563EB", "BC11B": "#DC2626", "Other": "#64748B"}
+        rc = {"RUNX": "#FBCFE8", "CBFβ": "#BFDBFE", "BCL11B": "#FECACA", "Other": "#E2E8F0"}
+        rb = {"RUNX": "#DB2777", "CBFβ": "#2563EB", "BCL11B": "#DC2626", "Other": "#64748B"}
         go(
             H,
             community_stem("mock", runx_comm_id, "runx_cbfb_bc11b"),
-            f"Mock — CBFβ · RUNX · BC11B (Louvain community {runx_comm_id})",
+            f"Mock — CBFβ · RUNX · BCL11B (Louvain community {runx_comm_id})",
             edge_subtitle,
             node_group_fn=runx_group,
             group_colors=rc,
             group_borders=rb,
-            group_order=["BC11B", "CBFβ", "RUNX"],
+            group_order=["BCL11B", "CBFβ", "RUNX"],
             figsize=(9, 8),
         )
 
+    H_hif = None
     if hif_comm_nodes:
         nodes_hif = hif_context_nodes(G, hif_comm_nodes)
-        H = induced_or_warn(G, nodes_hif)
+        H_hif = induced_or_warn(G, nodes_hif)
         hc = {
             "HIF1A": "#FECACA",
             "Elongin B/C": "#BFDBFE",
             "COP9 (CSN)": "#A7F3D0",
-            "Neighbors (comm. 0)": "#F1F5F9",
+            "Other community 0 proteins": "#F1F5F9",
         }
         hb = {
             "HIF1A": "#DC2626",
             "Elongin B/C": "#2563EB",
             "COP9 (CSN)": "#059669",
-            "Neighbors (comm. 0)": "#94A3B8",
+            "Other community 0 proteins": "#94A3B8",
         }
         go(
-            H,
+            H_hif,
             community_stem("mock", hif_comm_id, "hif1a_csn_elongin_context"),
             f"Mock — HIF1A with CSN / elongin-rich neighborhood (community {hif_comm_id})",
-            f"HIF1A ego network within Louvain comm. {hif_comm_id}. {edge_subtitle}",
+            f"Same Louvain community {hif_comm_id} as the CSN panel: HIF1A and its neighbors, drawn separately so the labels stay readable. {edge_subtitle}",
             node_group_fn=hif_group,
             group_colors=hc,
             group_borders=hb,
-            group_order=["HIF1A", "COP9 (CSN)", "Elongin B/C", "Neighbors (comm. 0)"],
+            group_order=["HIF1A", "COP9 (CSN)", "Elongin B/C", "Other community 0 proteins"],
             figsize=(12, 10),
         )
+        if H_csn.number_of_nodes() > 0 and H_hif.number_of_nodes() > 0:
+            joined = G.subgraph(set(H_csn.nodes()) | set(H_hif.nodes())).copy()
+            go(
+                joined,
+                community_stem("mock", fig02_comm_id, "community0_connected"),
+                f"Mock — Louvain community {fig02_comm_id}",
+                f"One connected network of community {fig02_comm_id}. {edge_subtitle}",
+                node_group_fn=community0_joined_group,
+                group_colors=GROUP_COLORS_COMMUNITY0,
+                group_borders=GROUP_BORDERS_COMMUNITY0,
+                group_order=GROUP_ORDER_COMMUNITY0,
+                figsize=(16, 14),
+            )
 
 
 def main():
@@ -1118,9 +1197,27 @@ def main():
     vif_prot_comm = load_protein_community(ROOT / "wt_vif_comparison/vif_ko_communities.tsv")
     mock_prot_comm = load_protein_community(ROOT / "wt_vif_comparison/mock_communities.tsv")
 
-    wt_c0, wt_c1 = dep_comm[0], dep_comm[1]
-    vif_c0, vif_c1, vif_c2 = vif_comm[0], vif_comm[1], vif_comm[2]
-    mock_c0, mock_c1, mock_c2 = mock_comm[0], mock_comm[1], mock_comm[2]
+    def _comm_id(prot_comm: Dict[str, int], *markers: str) -> int:
+        for marker in markers:
+            if marker in prot_comm:
+                return int(prot_comm[marker])
+        raise KeyError(f"Community markers missing: {markers}")
+
+    wt_csn_id = _comm_id(wt_prot_comm, "CUL2", "HIF1A", "ELOB")
+    wt_vif_id = _comm_id(wt_prot_comm, "VIFPROTEIN")
+    wt_crl5_id = _comm_id(wt_prot_comm, "CUL5")
+    vif_csn_id = _comm_id(vif_prot_comm, "CUL2", "HIF1A", "ELOB")
+    vif_crl5_id = _comm_id(vif_prot_comm, "CUL5")
+    vif_runx_id = _comm_id(vif_prot_comm, "CBFB")
+    mock_csn_id = _comm_id(mock_prot_comm, "CUL2", "HIF1A", "ELOB")
+    mock_crl5_id = _comm_id(mock_prot_comm, "CUL5")
+    mock_runx_id = _comm_id(mock_prot_comm, "CBFB") if "CBFB" in mock_prot_comm else None
+
+    wt_c0, wt_c1 = dep_comm[wt_csn_id], dep_comm[wt_vif_id]
+    vif_c0, vif_c1, vif_c2 = vif_comm[vif_csn_id], vif_comm[vif_crl5_id], vif_comm[vif_runx_id]
+    mock_c0 = mock_comm[mock_csn_id]
+    mock_c1 = mock_comm[mock_crl5_id]
+    mock_c2 = mock_comm[mock_runx_id] if mock_runx_id is not None else set()
 
     edge_subtitle = (
         "Edge width ∝ frequency quantile within subgraph "
@@ -1174,10 +1271,15 @@ def main():
                 min_node_separation=min_sep,
             )
 
+    wt_vif_title = (
+        f"WT — Vif · CRL5 · RBX · CBFβ · RUNX (Louvain community {wt_vif_id})"
+        if wt_crl5_id == wt_vif_id
+        else f"WT — Vif · CBFβ · RUNX (Louvain community {wt_vif_id})"
+    )
     go(
         induced_or_warn(G_wt, wt_c1),
-        community_stem("wt", 1, "vif_crl5_runx_module"),
-        "WT — Vif · CRL5 · RBX · CBFβ · RUNX (Louvain community 1)",
+        community_stem("wt", wt_vif_id, "vif_crl5_runx_module"),
+        wt_vif_title,
         edge_subtitle,
         condition="WT",
         node_group_fn=classify_wt_vif_module,
@@ -1187,11 +1289,25 @@ def main():
         community_map=wt_prot_comm,
     )
 
+    if wt_crl5_id != wt_vif_id:
+        go(
+            induced_or_warn(G_wt, dep_comm[wt_crl5_id]),
+            community_stem("wt", wt_crl5_id, "crl5_adaptors_module"),
+            f"WT — CRL5 · RBX · neddylation / adaptors (Louvain community {wt_crl5_id})",
+            edge_subtitle,
+            condition="WT",
+            node_group_fn=classify_wt_vif_module,
+            group_colors=GROUP_COLORS_WT_VIF_MODULE,
+            group_borders=GROUP_BORDERS_WT_VIF_MODULE,
+            group_order=[g for g in GROUP_ORDER_WT_VIF if g != "Vif"],
+            community_map=wt_prot_comm,
+        )
+
     go(
         induced_or_warn(G_wt, WT_CSN_CUL2_CURATED),
-        community_stem("wt", 0, "csn_cul2_elongin_layer"),
-        "WT — CSN · CRL2 · elongin · PAF1 / adaptors (curated; community 0)",
-        f"Curated subset for legibility (full comm. 0 = {len(wt_c0)} nodes). {edge_subtitle}",
+        community_stem("wt", wt_csn_id, "csn_cul2_elongin_layer"),
+        f"WT — CSN · CRL2 · elongin · PAF1 / adaptors (curated; community {wt_csn_id})",
+        f"Louvain community {wt_csn_id}, drawn on its own so the labels stay readable (full community = {len(wt_c0)} nodes). {edge_subtitle}",
         condition="WT",
         node_group_fn=classify_csn_layer,
         group_colors=GROUP_COLORS_CSN,
@@ -1202,8 +1318,8 @@ def main():
 
     go(
         induced_or_warn(G_vif, vif_c1),
-        community_stem("vifko", 1, "crl5_without_vif"),
-        "VIF KO — CRL5 · RBX · neddylation / adaptors (Louvain community 1)",
+        community_stem("vifko", vif_crl5_id, "crl5_without_vif"),
+        f"VIF KO — CRL5 · RBX · neddylation / adaptors (Louvain community {vif_crl5_id})",
         edge_subtitle,
         condition="VIF_KO",
         node_group_fn=lambda n: classify_wt_vif_module(n) if n != "VIFPROTEIN" else "Vif",
@@ -1213,18 +1329,18 @@ def main():
         community_map=vif_prot_comm,
     )
 
-    rc = {"RUNX": "#FBCFE8", "CBFβ": "#BFDBFE", "BC11B": "#FECACA", "Other": "#E2E8F0"}
-    rb = {"RUNX": "#DB2777", "CBFβ": "#2563EB", "BC11B": "#DC2626", "Other": "#64748B"}
+    rc = {"RUNX": "#FBCFE8", "CBFβ": "#BFDBFE", "BCL11B": "#FECACA", "Other": "#E2E8F0"}
+    rb = {"RUNX": "#DB2777", "CBFβ": "#2563EB", "BCL11B": "#DC2626", "Other": "#64748B"}
     go(
         induced_or_warn(G_vif, vif_c2),
-        community_stem("vifko", 2, "runx_cbfb_bc11b"),
-        "VIF KO — CBFβ · RUNX · BC11B (Louvain community 2)",
+        community_stem("vifko", vif_runx_id, "runx_cbfb_bc11b"),
+        f"VIF KO — CBFβ · RUNX · BCL11B (Louvain community {vif_runx_id})",
         edge_subtitle,
         condition="VIF_KO",
         node_group_fn=runx_group,
         group_colors=rc,
         group_borders=rb,
-        group_order=["BC11B", "CBFβ", "RUNX"],
+        group_order=["BCL11B", "CBFβ", "RUNX"],
         community_map=vif_prot_comm,
         figsize=(9, 8),
     )
@@ -1233,24 +1349,25 @@ def main():
         "HIF1A": "#FECACA",
         "Elongin B/C": "#BFDBFE",
         "COP9 (CSN)": "#A7F3D0",
-        "Neighbors (comm. 0)": "#F1F5F9",
+        "Other community 0 proteins": "#F1F5F9",
     }
     hb = {
         "HIF1A": "#DC2626",
         "Elongin B/C": "#2563EB",
         "COP9 (CSN)": "#059669",
-        "Neighbors (comm. 0)": "#94A3B8",
+        "Other community 0 proteins": "#94A3B8",
     }
     go(
         induced_or_warn(G_vif, hif_context_nodes(G_vif, vif_c0)),
-        community_stem("vifko", 0, "hif1a_csn_elongin_context"),
-        "VIF KO — HIF1A with CSN / elongin-rich neighborhood (community 0)",
-        f"HIF1A ego network within Louvain comm. 0. {edge_subtitle}",
+        community_stem("vifko", vif_csn_id, "hif1a_csn_elongin_context"),
+        f"VIF KO — HIF1A with CSN / elongin-rich neighborhood (community {vif_csn_id})",
+        f"Louvain community {vif_csn_id}: HIF1A and its neighbors, drawn separately so the labels stay readable. "
+        + edge_subtitle,
         condition="VIF_KO",
         node_group_fn=hif_group,
         group_colors=hc,
         group_borders=hb,
-        group_order=["HIF1A", "COP9 (CSN)", "Elongin B/C", "Neighbors (comm. 0)"],
+        group_order=["HIF1A", "COP9 (CSN)", "Elongin B/C", "Other community 0 proteins"],
         community_map=vif_prot_comm,
         figsize=(12, 10),
     )
@@ -1265,20 +1382,20 @@ def main():
         out_dir,
         cyto_dir,
         crl5_nodes=mock_c1,
-        crl5_comm_id=1,
-        csn_elongin_nodes=mock_c2,
-        csn_elongin_comm_id=2,
+        crl5_comm_id=mock_crl5_id,
+        csn_elongin_nodes=mock_c2 if mock_runx_id is None else None,
+        csn_elongin_comm_id=mock_runx_id if mock_runx_id is not None else mock_csn_id,
         hif_comm_nodes=mock_c0,
-        hif_comm_id=0,
-        runx_nodes=None,
-        runx_comm_id=None,
+        hif_comm_id=mock_csn_id,
+        runx_nodes=mock_c2 if mock_runx_id is not None else None,
+        runx_comm_id=mock_runx_id,
         community_map=mock_prot_comm,
         edge_subtitle=edge_subtitle,
         dpi=args.dpi,
         min_node_separation=min_sep,
         skip_png=args.skip_png,
-        fig02_comm_id=0,
-        fig02_note=f"(full comm. 0 = {len(mock_c0)} nodes). ",
+        fig02_comm_id=mock_csn_id,
+        fig02_note=f"(full comm. {mock_csn_id} = {len(mock_c0)} nodes). ",
     )
 
     print(f"Done. Figures in {out_dir}; Cytoscape tables in {cyto_dir}")

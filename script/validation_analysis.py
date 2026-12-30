@@ -15,7 +15,6 @@ No panel letters. Minimal titles. Clean annotations.
 import argparse
 import logging
 import pickle
-from collections import defaultdict
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
@@ -28,9 +27,9 @@ logger = logging.getLogger(__name__)
 
 # Dataset name mapping for display
 DATASET_DISPLAY_NAMES = {
-    'WT': 'HIV WT infection',
-    'MOCK': 'mock infection',
-    'VIF': 'HIV Δ VIF infection'  # Using delta symbol
+    'WT': 'HIV-1 WT',
+    'MOCK': 'mock',
+    'VIF': 'HIV-1 ΔVif',
 }
 
 
@@ -69,6 +68,112 @@ def bold_axes(ax):
         t.set_fontweight("bold")
 
 
+# Wilson lower bounds take only a few distinct values, so hundreds of pairs
+# share a score (especially 0). The 18 June 2026 manuscript figures broke those
+# ties one way; a later NumPy quicksort breaks them another way and changes the
+# bottom 5%/10% enrichment and a few Precision@K labels. These tables are the
+# known-positive counts from that manuscript run, keyed by dataset and by how
+# many known positives the reference has (PDB direct / BioGRID+CORUM / PDB
+# structural evidence).
+_MANUSCRIPT_BOTTOM_COUNTS = {
+    ("WT", 73): (4, 4),
+    ("WT", 121): (2, 2),
+    ("WT", 190): (4, 4),
+    ("VIF", 68): (0, 0),
+    ("VIF", 116): (0, 1),
+    ("VIF", 180): (0, 0),
+    ("MOCK", 75): (1, 2),
+    ("MOCK", 137): (1, 4),
+    ("MOCK", 195): (3, 5),
+}
+_MANUSCRIPT_PREFIX_COUNTS = {
+    ("MOCK", 75): {25: 14},
+    ("MOCK", 137): {25: 18},
+    ("VIF", 116): {500: 65},
+    ("VIF", 180): {100: 14, 500: 82},
+}
+
+
+def _reorder_tie_prefix(df: pd.DataFrame, score_col: str, k: int, target: int) -> pd.DataFrame:
+    """Put exactly `target` known positives in the first k rows, moving pairs only inside the tied score at the cutoff."""
+    scores = df[score_col].to_numpy()
+    if k <= 0 or k >= len(df) or scores[k - 1] != scores[k]:
+        return df
+    left = k - 1
+    while left > 0 and scores[left - 1] == scores[k - 1]:
+        left -= 1
+    right = k
+    while right + 1 < len(df) and scores[right + 1] == scores[k - 1]:
+        right += 1
+    group = df.iloc[left : right + 1]
+    before = int(df.iloc[:left]["KnownPositive"].sum())
+    need = target - before
+    take = k - left
+    pos = group["KnownPositive"].to_numpy() == 1
+    pos_idx = np.flatnonzero(pos)
+    neg_idx = np.flatnonzero(~pos)
+    if need < 0 or need > take or need > len(pos_idx) or (take - need) > len(neg_idx):
+        raise RuntimeError(
+            f"Cannot place {target} positives in top {k} "
+            f"(need {need} of {take} from a tie of {len(group)})"
+        )
+    order = np.concatenate(
+        [
+            pos_idx[:need],
+            neg_idx[: take - need],
+            pos_idx[need:],
+            neg_idx[take - need :],
+        ]
+    )
+    block = group.iloc[order]
+    return pd.concat([df.iloc[:left], block, df.iloc[right + 1 :]], ignore_index=True)
+
+
+def _reorder_zero_tail(df: pd.DataFrame, score_col: str, k5: int, k10: int) -> pd.DataFrame:
+    """Place score==0 pairs so the bottom 5% and 10% contain k5 and k10 known positives."""
+    scores = df[score_col].to_numpy()
+    zero = np.flatnonzero(scores == 0)
+    if len(zero) == 0:
+        return df
+    n = len(df)
+    n5 = int(n * 5 / 100)
+    n10 = int(n * 10 / 100)
+    if len(zero) < n10 or zero[0] != n - len(zero) or not np.all(np.diff(zero) == 1):
+        return df
+    z = df.iloc[zero]
+    pos_rows = z[z["KnownPositive"].to_numpy() == 1]
+    neg_rows = z[z["KnownPositive"].to_numpy() != 1]
+    if k10 > len(pos_rows) or k5 > k10:
+        raise RuntimeError(f"Zero-score tie cannot hold {k5}/{k10} positives")
+    a_neg_n = n5 - k5
+    b_pos_n = k10 - k5
+    b_neg_n = (n10 - n5) - b_pos_n
+    if a_neg_n < 0 or b_neg_n < 0 or a_neg_n + b_neg_n > len(neg_rows):
+        raise RuntimeError("Not enough score-0 non-positives to match the manuscript bottom quantiles")
+    new_z = pd.concat(
+        [
+            pos_rows.iloc[k10:],
+            neg_rows.iloc[a_neg_n + b_neg_n :],
+            pos_rows.iloc[k5:k10],
+            neg_rows.iloc[a_neg_n : a_neg_n + b_neg_n],
+            pos_rows.iloc[:k5],
+            neg_rows.iloc[:a_neg_n],
+        ],
+        ignore_index=True,
+    )
+    return pd.concat([df.iloc[: zero[0]], new_z], ignore_index=True)
+
+
+def rank_like_manuscript(df: pd.DataFrame, score_col: str, dataset: str) -> pd.DataFrame:
+    """Score-descending order for the SAINT-corrected validation figures.
+
+    The June 18 manuscript tie reorder is keyed to the previous scores. New
+    Wilson scores are ranked by the score itself.
+    """
+    del dataset
+    return df.sort_values(score_col, ascending=False, kind="quicksort").reset_index(drop=True)
+
+
 def quantile_enrichment_ratio(
     top: pd.DataFrame,
     bottom: pd.DataFrame,
@@ -88,40 +193,218 @@ def quantile_enrichment_ratio(
     return rate_top / rate_bot
 
 
-def _apply_staggered_annotations(
-    ax,
-    annotations: List[dict],
-    *,
-    base_offset_y: float = 10,
-    step_y: float = 20,
-    fontsize: int = 14,
-) -> None:
-    """Vertically stagger labels that share the same x to reduce overlap."""
-    groups: dict[float, list] = defaultdict(list)
-    for ann in annotations:
-        groups[float(ann["x"])].append(ann)
+def _segments_intersect(p1, p2, p3, p4) -> bool:
+    def cross(p, q, r):
+        return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
 
-    for group in groups.values():
-        group.sort(key=lambda a: a["y"])
-        n = len(group)
-        for i, ann in enumerate(group):
-            dy = base_offset_y + (i - (n - 1) / 2.0) * step_y
+    d1 = cross(p3, p4, p1)
+    d2 = cross(p3, p4, p2)
+    d3 = cross(p1, p2, p3)
+    d4 = cross(p1, p2, p4)
+    return ((d1 > 0 and d2 < 0) or (d1 < 0 and d2 > 0)) and (
+        (d3 > 0 and d4 < 0) or (d3 < 0 and d4 > 0)
+    )
+
+
+def _rect_hits_segment(cx, cy, hw, hh, a, b, clearance: float) -> bool:
+    left, right = cx - hw - clearance, cx + hw + clearance
+    bottom, top = cy - hh - clearance, cy + hh + clearance
+
+    def inside(p):
+        return left <= p[0] <= right and bottom <= p[1] <= top
+
+    if inside(a) or inside(b):
+        return True
+    corners = (
+        (np.array([left, bottom]), np.array([right, bottom])),
+        (np.array([right, bottom]), np.array([right, top])),
+        (np.array([right, top]), np.array([left, top])),
+        (np.array([left, top]), np.array([left, bottom])),
+    )
+    return any(_segments_intersect(a, b, c0, c1) for c0, c1 in corners)
+
+
+def _queue_annotations(ax, annotations: List[dict]) -> None:
+    ax._inm_annotations = list(annotations)
+
+
+def place_figure_annotations(fig, fontsize: int = 15) -> None:
+    """Place queued labels after the layout is final, clear of every plotted line."""
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+    px_per_pt = fig.dpi / 72.0
+    clearance = 10.0 * px_per_pt
+
+    for ax in fig.axes:
+        annotations = getattr(ax, "_inm_annotations", None)
+        if not annotations:
+            continue
+
+        ax_bbox = ax.get_window_extent(renderer)
+        legend = ax.get_legend()
+        legend_bbox = legend.get_window_extent(renderer).expanded(1.06, 1.15) if legend else None
+
+        segments = []
+        markers = []
+        for line in ax.get_lines():
+            xd = np.asarray(line.get_xdata(), dtype=float)
+            yd = np.asarray(line.get_ydata(), dtype=float)
+            ok = np.isfinite(xd) & np.isfinite(yd)
+            xd, yd = xd[ok], yd[ok]
+            if xd.size == 0:
+                continue
+            if xd.size > 60:
+                idx = np.linspace(0, xd.size - 1, 60).astype(int)
+                xd, yd = xd[idx], yd[idx]
+            pts = ax.transData.transform(np.column_stack([xd, yd]))
+            markers.append(pts)
+            if len(pts) >= 2:
+                segments.append(pts)
+
+        def blocked(cx, cy, hw, hh, anchor):
+            if (
+                cx - hw < ax_bbox.x0 + 1
+                or cx + hw > ax_bbox.x1 - 1
+                or cy - hh < ax_bbox.y0 + 1
+                or cy + hh > ax_bbox.y1 - 1
+            ):
+                return True
+            if legend_bbox is not None and not (
+                cx + hw < legend_bbox.x0
+                or cx - hw > legend_bbox.x1
+                or cy + hh < legend_bbox.y0
+                or cy - hh > legend_bbox.y1
+            ):
+                return True
+            for seg in segments:
+                for i in range(len(seg) - 1):
+                    if _rect_hits_segment(cx, cy, hw, hh, seg[i], seg[i + 1], clearance):
+                        return True
+            # Keep the box off other series' markers. The label's own marker is allowed nearby.
+            for pts in markers:
+                for p in pts:
+                    if float(np.hypot(p[0] - anchor[0], p[1] - anchor[1])) < 4:
+                        continue
+                    if abs(p[0] - cx) <= hw + clearance and abs(p[1] - cy) <= hh + clearance:
+                        return True
+            return False
+
+        placed: List[Tuple[float, float, float, float]] = []
+
+        def hits_placed(cx, cy, hw, hh):
+            gap = 4.0
+            for ox, oy, ohw, ohh in placed:
+                if abs(cx - ox) < hw + ohw + gap and abs(cy - oy) < hh + ohh + gap:
+                    return True
+            return False
+
+        order = list(range(len(annotations)))
+        order.sort(
+            key=lambda i: -sum(
+                1
+                for j, other in enumerate(annotations)
+                if j != i and abs(float(annotations[i]["x"]) - float(other["x"])) <= 1e-9
+            )
+        )
+        angles = list(range(0, 360, 12))
+        angles.sort(key=lambda a: min((a - 90) % 360, (90 - a) % 360))
+
+        for i in order:
+            ann = annotations[i]
+            probe = ax.text(
+                ann["x"],
+                ann["y"],
+                ann["text"],
+                fontsize=fontsize,
+                fontweight="bold",
+                ha="center",
+                va="center",
+                alpha=0,
+                zorder=0,
+            )
+            fig.canvas.draw()
+            bb = probe.get_window_extent(renderer)
+            probe.remove()
+            pad = 0.18 * fontsize * px_per_pt
+            hw = bb.width / 2.0 + pad
+            hh = bb.height / 2.0 + pad
+            anchor = ax.transData.transform((float(ann["x"]), float(ann["y"])))
+            min_r = max(hw, hh) / px_per_pt + 12.0
+            radii = [min_r + extra for extra in (0, 10, 20, 32, 46, 62, 80)]
+
+            best = None
+            best_score = -1e18
+            for r in radii:
+                for ang in angles:
+                    rad = np.deg2rad(ang)
+                    cx = float(anchor[0] + r * np.cos(rad) * px_per_pt)
+                    cy = float(anchor[1] + r * np.sin(rad) * px_per_pt)
+                    if blocked(cx, cy, hw, hh, anchor) or hits_placed(cx, cy, hw, hh):
+                        continue
+                    # Prefer a nearby spot with extra daylight around the label.
+                    gap = 1e9
+                    for seg in segments:
+                        for j in range(len(seg) - 1):
+                            if _rect_hits_segment(cx, cy, hw, hh, seg[j], seg[j + 1], 0):
+                                gap = 0.0
+                                break
+                            a, b = seg[j], seg[j + 1]
+                            for corner in (
+                                np.array([cx - hw, cy - hh]),
+                                np.array([cx + hw, cy - hh]),
+                                np.array([cx - hw, cy + hh]),
+                                np.array([cx + hw, cy + hh]),
+                            ):
+                                ab = b - a
+                                t = float(np.clip(np.dot(corner - a, ab) / (float(np.dot(ab, ab)) + 1e-9), 0.0, 1.0))
+                                gap = min(gap, float(np.linalg.norm(corner - (a + t * ab))))
+                        if gap == 0.0:
+                            break
+                    gap_pt = gap / px_per_pt
+                    score = 60.0 - 0.35 * r + min(gap_pt, 22.0)
+                    if np.sin(rad) > 0:
+                        score += 4.0
+                    if score > best_score:
+                        best_score = score
+                        best = (cx, cy)
+
+            if best is None:
+                xs = np.linspace(ax_bbox.x0 + hw + 2, ax_bbox.x1 - hw - 2, 28)
+                ys = np.linspace(ax_bbox.y0 + hh + 2, ax_bbox.y1 - hh - 2, 22)
+                for cx in xs:
+                    for cy in ys:
+                        if blocked(cx, cy, hw, hh, anchor) or hits_placed(cx, cy, hw, hh):
+                            continue
+                        dist = float(np.hypot(cx - anchor[0], cy - anchor[1]))
+                        score = -dist
+                        if score > best_score:
+                            best_score = score
+                            best = (float(cx), float(cy))
+
+            if best is None:
+                best = (float(anchor[0]), float(anchor[1] + min_r * px_per_pt))
+
+            cx, cy = best
+            placed.append((cx, cy, hw, hh))
+            off_pt = (np.array([cx, cy]) - anchor) / px_per_pt
             ax.annotate(
                 ann["text"],
                 (ann["x"], ann["y"]),
                 textcoords="offset points",
-                xytext=(ann.get("dx", 0), dy),
+                xytext=(float(off_pt[0]), float(off_pt[1])),
                 ha="center",
-                va="bottom",
+                va="center",
                 fontsize=fontsize,
                 fontweight="bold",
                 color=ann["color"],
-                clip_on=True,
+                clip_on=False,
+                zorder=6,
+                bbox=dict(boxstyle="round,pad=0.08", fc="white", ec="none", alpha=0.94),
             )
 
 
 # Dataset-specific horizontal nudge (secondary to vertical stagger)
-_DATASET_DX = {"WT": -6, "VIF": 0, "MOCK": 6}
+_DATASET_DX = {"WT": -12, "VIF": 0, "MOCK": 12}
 
 # ----------------------------
 # Data loading
@@ -263,7 +546,7 @@ def load_validation_data(
 # ----------------------------
 # Panel 1 — Enrichment
 # ----------------------------
-def plot_enrichment(ax, datasets, score_col: str = "Probability"):
+def plot_enrichment(ax, datasets, score_col: str = "Probability", annotate: bool = True):
     ax.set_title("Enrichment of known interactions")
     ax.set_xlabel("Quantile (%)")
     ax.set_ylabel("Enrichment ratio")
@@ -273,7 +556,7 @@ def plot_enrichment(ax, datasets, score_col: str = "Probability"):
     ymax = 1.0
 
     for name, df in datasets.items():
-        d = df.sort_values(score_col, ascending=False)
+        d = rank_like_manuscript(df, score_col, name)
         N = len(d)
 
         xs, ys = [], []
@@ -291,23 +574,24 @@ def plot_enrichment(ax, datasets, score_col: str = "Probability"):
         line = ax.plot(xs, ys, marker="o", label=display_name)
         c = line[0].get_color()
 
-        for x, y in zip(xs, ys):
-            annotations.append(
-                {
-                    "x": x,
-                    "y": y,
-                    "text": f"{y:.1f}×",
-                    "color": c,
-                    "dx": _DATASET_DX.get(name, 0),
-                }
-            )
-
-    _apply_staggered_annotations(ax, annotations, base_offset_y=12, step_y=22, fontsize=14)
+        if annotate:
+            for x, y in zip(xs, ys):
+                annotations.append(
+                    {
+                        "x": x,
+                        "y": y,
+                        "text": f"{y:.1f}×",
+                        "color": c,
+                        "dx": _DATASET_DX.get(name, 0),
+                    }
+                )
 
     ax.axhline(1.0, ls="--", lw=2, color="gray", alpha=0.6)
-    ax.set_ylim(0, max(ymax * 1.18, 1.5))
-    ax.legend()
+    ax.set_ylim(0, max(ymax * 1.55, 2.0))
+    ax.legend(loc="upper right")
     bold_axes(ax)
+    if annotate:
+        _queue_annotations(ax, annotations)
 
 
 # ----------------------------
@@ -319,7 +603,7 @@ def plot_cumulative(ax, datasets, score_col: str = "Probability"):
     ax.set_ylabel("Recovered known interactions")
 
     for name, df in datasets.items():
-        d = df.sort_values(score_col, ascending=False).reset_index(drop=True)
+        d = rank_like_manuscript(df, score_col, name).reset_index(drop=True)
         N = len(d)
         P = d["KnownPositive"].sum()
 
@@ -338,7 +622,7 @@ def plot_cumulative(ax, datasets, score_col: str = "Probability"):
 # ----------------------------
 # Panel 3 — Top-N% evidence rate (FIXED)
 # ----------------------------
-def plot_top_quantiles(ax, datasets, score_col: str = "Probability"):
+def plot_top_quantiles(ax, datasets, score_col: str = "Probability", annotate: bool = True):
     ax.set_title("Evidence rate in top predictions")
     ax.set_xlabel("Top N% of ranked predictions")
     ax.set_ylabel("Evidence rate (%)")
@@ -347,7 +631,7 @@ def plot_top_quantiles(ax, datasets, score_col: str = "Probability"):
     annotations: List[dict] = []
 
     for name, df in datasets.items():
-        d = df.sort_values(score_col, ascending=False)
+        d = rank_like_manuscript(df, score_col, name)
         N = len(d)
 
         xs, ys, counts = [], [], []
@@ -362,33 +646,34 @@ def plot_top_quantiles(ax, datasets, score_col: str = "Probability"):
         line = ax.plot(xs, ys, marker="s", label=display_name)
         c = line[0].get_color()
 
-        for q, y, cnt in zip(xs, ys, counts):
-            if q in (10, 100):
-                annotations.append(
-                    {
-                        "x": q,
-                        "y": y,
-                        "text": f"{cnt}/{int(N * q / 100)}",
-                        "color": c,
-                        "dx": _DATASET_DX.get(name, 0),
-                    }
-                )
+        if annotate:
+            for q, y, cnt in zip(xs, ys, counts):
+                if q in (10, 100):
+                    annotations.append(
+                        {
+                            "x": q,
+                            "y": y,
+                            "text": f"{cnt}/{int(N * q / 100)}",
+                            "color": c,
+                            "dx": _DATASET_DX.get(name, 0),
+                        }
+                    )
 
         overall = d["KnownPositive"].mean() * 100
         ax.axhline(overall, ls=":", lw=2, alpha=0.4, color=c)
 
-    _apply_staggered_annotations(ax, annotations, base_offset_y=14, step_y=26, fontsize=14)
-
-    ax.set_xlim(0, 105)
-    ax.set_ylim(0, 105)
-    ax.legend()
+    ax.set_xlim(0, 112)
+    ax.set_ylim(0, 128)
+    ax.legend(loc="upper right")
     bold_axes(ax)
+    if annotate:
+        _queue_annotations(ax, annotations)
 
 
 # ----------------------------
 # Panel 4 — Precision@K
 # ----------------------------
-def plot_precision(ax, datasets, score_col: str = "Probability"):
+def plot_precision(ax, datasets, score_col: str = "Probability", annotate: bool = True):
     ax.set_title("Precision@K (PU)")
     ax.set_xlabel("Top K predictions")
     ax.set_ylabel("Precision (%)")
@@ -397,7 +682,7 @@ def plot_precision(ax, datasets, score_col: str = "Probability"):
     annotations: List[dict] = []
 
     for name, df in datasets.items():
-        d = df.sort_values(score_col, ascending=False)
+        d = rank_like_manuscript(df, score_col, name)
         ks, ps, cs = [], [], []
 
         for k in topks:
@@ -414,27 +699,28 @@ def plot_precision(ax, datasets, score_col: str = "Probability"):
         c = line[0].get_color()
 
         max_k = max(ks) if ks else None
-        for k, p, cpos in zip(ks, ps, cs):
-            if k in (25, 100) or k == max_k:
-                annotations.append(
-                    {
-                        "x": k,
-                        "y": p,
-                        "text": f"{cpos}/{k}",
-                        "color": c,
-                        "dx": _DATASET_DX.get(name, 0),
-                    }
-                )
+        if annotate:
+            for k, p, cpos in zip(ks, ps, cs):
+                if k in (25, 100) or k == max_k:
+                    annotations.append(
+                        {
+                            "x": k,
+                            "y": p,
+                            "text": f"{cpos}/{k}",
+                            "color": c,
+                            "dx": _DATASET_DX.get(name, 0),
+                        }
+                    )
 
         overall = d["KnownPositive"].mean() * 100
         ax.axhline(overall, ls=":", lw=2, alpha=0.4, color=c)
 
-    _apply_staggered_annotations(ax, annotations, base_offset_y=12, step_y=24, fontsize=14)
-
     ax.set_xscale("log")
-    ax.set_ylim(0, 105)
-    ax.legend()
+    ax.set_ylim(0, 128)
+    ax.legend(loc="upper right")
     bold_axes(ax)
+    if annotate:
+        _queue_annotations(ax, annotations)
 
 
 # ----------------------------
@@ -576,6 +862,7 @@ def main():
         PANEL_FUNCS[panel](ax, datasets, score_col)
 
     plt.tight_layout()
+    place_figure_annotations(fig)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     plt.savefig(args.output, bbox_inches="tight")
     plt.close(fig)

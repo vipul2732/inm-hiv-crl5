@@ -54,10 +54,25 @@ ROOT = Path(__file__).resolve().parents[1]
 
 # Panel titles for publication (match infection labels used elsewhere).
 CONDITION_TITLE = {
-    "mock": "mock infection",
-    "wt": "HIV WT infection",
-    "vif": "HIV ΔVIF infection",
+    "mock": "Mock infection",
+    "wt": "HIV-1 WT infection",
+    "vif": "HIV-1 ΔVif infection",
 }
+
+# Left-to-right order of the publication figure.
+THREE_PANEL_ORDER = (
+    ("wt", "A"),
+    ("vif", "B"),
+    ("mock", "C"),
+)
+
+# Legend order and colors (matplotlib default cycle, matching the previous figure).
+ROC_SERIES = (
+    ("full_model", "Full model", "#1f77b4"),
+    ("no_corr", "No AP-MS profile similarity score", "#ff7f0e"),
+    ("no_saint", "No SAINT-derived score", "#2ca02c"),
+    ("no_priors", "No priors", "#d62728"),
+)
 
 FULL_MODEL_RESULTS_SUBDIR = {
     "mock": "cullin_mock_config_multi_seeds",
@@ -202,6 +217,83 @@ def compute_roc_with_thresholds(y_true: np.ndarray, y_score: np.ndarray):
     return fpr, tpr, thr, auc
 
 
+def save_publication_three_panel(
+    out_png: Path,
+    curves_dir: Path,
+    summary_tsv: Path,
+) -> None:
+    """One figure with panel letters, HIV-1 titles, and type sized for the page."""
+    summary = pd.read_csv(summary_tsv, sep="\t")
+    auc_lookup = {
+        (str(r["Condition"]).lower(), str(r["Model"])): float(r["AUROC"])
+        for _, r in summary.iterrows()
+    }
+
+    fig, axes = plt.subplots(1, 3, figsize=(13.4, 5.15))
+    ticks = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]
+
+    for ax, (cond, letter) in zip(axes, THREE_PANEL_ORDER):
+        handles = []
+        labels = []
+        for slug, label, color in ROC_SERIES:
+            fp = curves_dir / f"{cond}__{slug}.tsv"
+            if not fp.is_file():
+                raise FileNotFoundError(fp)
+            df = pd.read_csv(fp, sep="\t")
+            auc = auc_lookup[(cond, label)]
+            (line,) = ax.plot(
+                df["FPR"].to_numpy(dtype=float),
+                df["TPR"].to_numpy(dtype=float),
+                color=color,
+                lw=2.4,
+                solid_capstyle="round",
+            )
+            handles.append(line)
+            labels.append(f"{label}\n(AUROC={auc:.3f})")
+        (rand,) = ax.plot([0, 1], [0, 1], ls="--", color="0.45", lw=1.7)
+        handles.append(rand)
+        labels.append("Random\n(AUROC=0.500)")
+
+        ax.set_xlim(0, 1)
+        ax.set_ylim(0, 1)
+        ax.set_xticks(ticks)
+        ax.set_yticks(ticks)
+        ax.set_title(
+            f"{letter}  {CONDITION_TITLE[cond]}",
+            loc="left",
+            fontsize=15,
+            fontweight="bold",
+            pad=8,
+        )
+        ax.set_xlabel("False Positive Rate", fontsize=13, fontweight="bold")
+        ax.set_ylabel("True Positive Rate", fontsize=13, fontweight="bold")
+        ax.tick_params(axis="both", labelsize=12, width=1.1, length=4)
+        for tl in ax.get_xticklabels() + ax.get_yticklabels():
+            tl.set_fontweight("bold")
+        ax.grid(alpha=0.25)
+        leg = ax.legend(
+            handles,
+            labels,
+            loc="lower right",
+            frameon=True,
+            fancybox=False,
+            framealpha=0.94,
+            borderpad=0.35,
+            labelspacing=0.25,
+            handlelength=1.7,
+            handletextpad=0.4,
+            prop={"size": 9.5, "weight": "bold"},
+        )
+        for text in leg.get_texts():
+            text.set_fontweight("bold")
+
+    fig.tight_layout(w_pad=1.8)
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_png, dpi=300)
+    plt.close(fig)
+    print(f"Saved {out_png}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out-dir", type=Path, default=ROOT / "validation_ablations")
@@ -250,11 +342,25 @@ def main():
         action="store_true",
         help="If set, do not overwrite existing output TSV/PNG files (fails fast).",
     )
+    ap.add_argument(
+        "--redraw-three-panel",
+        action="store_true",
+        help="Redraw the 3-panel figure from saved curve TSVs (no score recomputation).",
+    )
     args = ap.parse_args()
 
     suffix = args.name_suffix
     if suffix == "AUTO":
-        suffix = "_edgefreq" if args.edge_frequency else ""
+        suffix = "_edgefreq" if args.edge_frequency or args.redraw_three_panel else ""
+
+    if args.redraw_three_panel:
+        out_dir: Path = args.out_dir
+        save_publication_three_panel(
+            out_dir / f"roc_base_vs_ablations_3panel{suffix}.png",
+            out_dir / f"roc_base_vs_ablations_curves{suffix}",
+            out_dir / f"roc_base_vs_ablations_summary{suffix}.tsv",
+        )
+        return
 
     if args.legacy_cluster1_edge_frequency and not args.edge_frequency:
         ap.error("--legacy-cluster1-edge-frequency requires --edge-frequency")
@@ -265,7 +371,7 @@ def main():
     curves_dir = out_dir / f"roc_base_vs_ablations_curves{suffix}"
     curves_dir.mkdir(parents=True, exist_ok=True)
 
-    # Panel / processing order: HIV WT, HIV ΔVIF, mock (matches 3-panel combine).
+    # Panel / processing order: HIV-1 WT, HIV-1 ΔVif, mock.
     for cond in ["wt", "vif", "mock"]:
         base_tsv = ROOT / "validation_pdb_and_databases" / f"cullin_{cond}_database_comparison.tsv"
 
@@ -432,6 +538,12 @@ def main():
         )
     pd.DataFrame(summary_rows).to_csv(out_tsv, sep="\t", index=False)
     print(f"Saved {out_tsv}")
+
+    save_publication_three_panel(
+        out_dir / f"roc_base_vs_ablations_3panel{suffix}.png",
+        curves_dir,
+        out_tsv,
+    )
 
 
 if __name__ == "__main__":
